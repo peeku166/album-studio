@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Album Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/editor.css">
+  <link rel="stylesheet" href="/static/css/folio.css">
+  <style>
+  /* Album type picker cards */
+  .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+  .type-card {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 22px 14px; border: 1.5px solid var(--line); border-radius: 10px;
+    background: var(--bg-2); cursor: pointer; text-align: center;
+    transition: border-color .15s, background .15s; font-family: inherit; color: var(--ink);
+  }
+  .type-card:hover { border-color: var(--brass); background: var(--panel); }
+  .type-card .icon { font-size: 26px; line-height: 1; }
+  .type-card strong { font-size: 13px; font-weight: 600; }
+  .type-card p { margin: 0; font-size: 11px; color: var(--ink-soft); }
+
+    .viewer-shell { height: calc(100vh - 56px); display: flex; flex-direction: column;
+      background: radial-gradient(circle at 50% 30%, #1d1e24 0%, #0e0e12 75%); }
+    .viewer-bar { display: flex; align-items: center; gap: 12px; padding: 12px 22px; }
+    .viewer-bar .spacer { flex: 1; }
+    .viewer-bar select { background: var(--bg-2); color: var(--ink); border: 1px solid var(--line);
+      padding: 8px 11px; border-radius: 8px; font-family: inherit; }
+    .book-stage { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+    #flip { box-shadow: 0 40px 90px rgba(0,0,0,.65); }
+    /* the page-flip pages */
+    .flip-page { background: #fff; }
+    .flip-page img { width: 100%; height: 100%; display: block; }
+    .controls { display: flex; align-items: center; gap: 16px; padding: 16px; justify-content: center; }
+    .controls .pageno { color: var(--ink-soft); font-size: 13px; min-width: 90px; text-align: center; }
+    .nav-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
+      background: var(--panel); color: var(--ink); font-size: 18px; cursor: pointer; }
+    .nav-btn:hover { background: var(--panel-2); border-color: var(--brass); }
+    .center-msg { color: var(--ink-faint); text-align: center; }
+  
+  .view-container { display: none; }
+  /* Each view's inner .folio is position:absolute; inset:0, so the view just
+     needs to be on (block) for its Folio shell to fill the screen. */
+  .view-container.active { display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="wordmark">Album<span class="dot">.</span>Studio</span>
+    <nav>
+      <a href="#library" id="nav-library">Library</a>
+      <a href="#editor" id="nav-editor">Editor</a>
+      <a href="#viewer" id="nav-viewer">Digital Album</a>
+    </nav>
+    <span class="spacer"></span>
+    <span id="albumTitle" style="color:var(--ink-soft);font-size:13px;display:none;"></span>
+    <button class="btn primary" id="newAlbumBtn">New album</button>
+  </header>
+
+  <!-- LIBRARY VIEW -->
+  <div id="view-library" class="view-container">
+<div class="folio">
+    <!-- top chrome -->
+    <div class="app-chrome">
+      <div class="brand">Album<b>.</b>Studio</div>
+      <div class="chrome-steps">
+        <button class="step on" data-step="library"><span class="dot"></span>Library</button>
+        <button class="step" data-step="editor"><span class="dot"></span>Editor</button>
+        <button class="step" data-step="viewer"><span class="dot"></span>Album</button>
+      </div>
+      <div class="chrome-right">
+        <button class="ghost-btn" id="openTemplatesBtn">Templates</button>
+        <button class="ghost-btn" id="openAlbumsBtn">Albums</button>
+        <button class="btn-primary sm" id="folioNewAlbum">New album</button>
+      </div>
+    </div>
+
+    <!-- library screen -->
+    <div class="screen library">
+      <header class="lib-hero">
+        <div class="lib-hero-meta">
+          <div class="eyebrow">Workspace</div>
+          <h1 class="display" id="libTitle">Your library</h1>
+          <p class="lib-sub" id="libSub">Import your photos, mark favorites, then select the ones for your album.</p>
+        </div>
+        <div class="lib-hero-stat">
+          <div class="stat">
+            <span class="stat-num" id="libSelCount">0</span>
+            <span class="stat-cap">selected for album</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="lib-bar">
+        <div class="filters" id="libFilters"></div>
+        <div class="bar-actions">
+          <button class="ghost-btn" id="pickFolder">Import folder</button>
+          <button class="ghost-btn" id="pickFiles">Import files</button>
+        </div>
+      </div>
+
+      <div class="lib-grid" id="libGrid"></div>
+
+      <footer class="lib-foot">
+        <div class="foot-text">
+          <strong id="footCount">0</strong> photographs in album
+          <span class="foot-dim" id="footSpreads"></span>
+        </div>
+        <button class="btn-primary" id="buildBtn" disabled>Build album <span class="arr">→</span></button>
+      </footer>
+    </div>
+
+    <!-- hidden file inputs (driven by the buttons / drop zone) -->
+    <input type="file" id="photoInput" multiple accept="image/*" webkitdirectory directory style="display:none">
+    <input type="file" id="photoInputFiles" multiple accept="image/*" style="display:none">
+    <input type="file" id="psdInput" accept=".psd,.psb" style="display:none">
+
+    <!-- Templates modal -->
+    <div class="modal-bg" id="templatesModal">
+      <div class="modal" style="width:560px">
+        <h3>Album templates</h3>
+        <p style="font-size:13px;color:var(--ink-soft);margin:-6px 0 14px">Upload a downloaded <strong>.psd</strong> design — photo slots are detected automatically — or generate an auto-template.</p>
+        <div class="lib-drop" id="psdDrop" style="padding:26px"><strong>Drop a PSD here</strong> or click to choose<br><small>.psd · .psb</small></div>
+        <div class="btn-row" style="margin-top:12px"><button class="btn ghost" id="openAutoTplBtn">Create auto-template</button></div>
+        <div class="list" id="templateList" style="margin-top:16px"></div>
+        <div class="btn-row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" id="templatesClose">Close</button></div>
+      </div>
+    </div>
+
+    <!-- Albums modal -->
+    <div class="modal-bg" id="albumsModal">
+      <div class="modal" style="width:560px">
+        <h3>Albums</h3>
+        <p style="font-size:13px;color:var(--ink-soft);margin:-6px 0 14px">Open one in the editor to lay it out, or in the digital album to flip through it.</p>
+        <div class="list" id="albumList"></div>
+        <div class="btn-row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" id="albumsClose">Close</button></div>
+      </div>
+    </div>
+
+  
+<div class="modal-bg" id="albumModal">
+    <div class="modal" style="width: 800px; max-width: 90vw;">
+      <h3>Smart Album Builder</h3>
+      <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px;">
+        <div>
+          <div class="field"><label>Album name</label><input id="albumName" placeholder="Smith Wedding 2026"></div>
+          <div class="field"><label>Page Size</label>
+            <select id="albumSize">
+              <optgroup label="Landscape">
+                <option value="18x12">18 × 12 in (Large)</option>
+                <option value="14x11">14 × 11 in (Wide)</option>
+                <option value="10x8">10 × 8 in (Small)</option>
+              </optgroup>
+              <optgroup label="Portrait">
+                <option value="12x18">12 × 18 in (Large)</option>
+                <option value="11x14">11 × 14 in (Wide)</option>
+                <option value="8x10">8 × 10 in (Small)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="field"><label>Photos per Page</label><input type="number" id="albumPhotosPerPage" value="4" min="1" max="8"></div>
+          <div class="field"><label>Print resolution (DPI)</label>
+            <select id="albumDpi"><option>300</option><option>600</option><option>1200</option></select>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+            <label style="margin:0; font-weight:600">Select Photos</label>
+            <div style="display:flex; gap:8px">
+              <button class="btn ghost" style="padding: 4px 8px; font-size: 13px;" id="albumSortDate">Sort: Newest</button>
+              <button class="btn ghost" style="padding: 4px 8px; font-size: 13px;" id="albumSelectAll">Select All</button>
+            </div>
+          </div>
+          <div id="albumPhotoPicker" style="flex: 1; height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: 4px; padding: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; background: var(--bg-alt);">
+            <!-- thumbnails injected here -->
+          </div>
+          <div style="margin-top: 8px; font-size: 13px; color: var(--text-muted);" id="albumPhotoCount">0 photos selected</div>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end; margin-top: 24px;">
+        <button class="btn ghost" id="albumCancel">Cancel</button>
+        <button class="btn primary" id="albumCreate">Create Smart Album</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- album type picker -->
+  <div class="modal-bg" id="albumTypeModal">
+    <div class="modal" style="width:480px">
+      <h3>New Album</h3>
+      <div class="type-grid">
+        <button class="type-card" id="typeSmartBtn">
+          <span class="icon">✦</span>
+          <strong>Smart Album</strong>
+          <p>Auto-layout from your photos</p>
+        </button>
+        <button class="type-card" id="typeManualBtn">
+          <span class="icon">□</span>
+          <strong>Blank Album</strong>
+          <p>Start empty, add spreads manually</p>
+        </button>
+        <button class="type-card" id="typePsdBtn">
+          <span class="icon">⊞</span>
+          <strong>From PSD</strong>
+          <p>Use an uploaded PSD template</p>
+        </button>
+      </div>
+      <div style="text-align:right"><button class="btn ghost" id="albumTypeCancel">Cancel</button></div>
+    </div>
+  </div>
+
+  <!-- blank / manual album -->
+  <div class="modal-bg" id="manualAlbumModal">
+    <div class="modal">
+      <h3>Blank Album</h3>
+      <div class="field"><label>Album name</label><input id="manualAlbumName" placeholder="Untitled Album"></div>
+      <div class="field"><label>Print resolution (DPI)</label>
+        <select id="manualAlbumDpi"><option>300</option><option>600</option><option>1200</option></select>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;margin-top:20px">
+        <button class="btn ghost" id="manualAlbumCancel">Cancel</button>
+        <button class="btn primary" id="manualAlbumCreate">Create Album</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PSD-based album -->
+  <div class="modal-bg" id="psdAlbumModal">
+    <div class="modal">
+      <h3>Album from PSD Template</h3>
+      <div class="field"><label>Album name</label><input id="psdAlbumName" placeholder="Untitled Album"></div>
+      <div class="field"><label>Template</label><select id="psdAlbumTemplate"></select></div>
+      <div class="field"><label>Print resolution (DPI)</label>
+        <select id="psdAlbumDpi"><option>300</option><option>600</option><option>1200</option></select>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;margin-top:20px">
+        <button class="btn ghost" id="psdAlbumCancel">Cancel</button>
+        <button class="btn primary" id="psdAlbumCreate">Create Album</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- auto template modal -->
+  <div class="modal-bg" id="autoTplModal">
+    <div class="modal">
+      <h3>Create Auto-Template</h3>
+      <div class="field"><label>Template Name</label><input id="autoTplName" placeholder="Minimalist Duo"></div>
+      <div class="field">
+        <label>Palette</label>
+        <select id="autoTplPalette">
+          <option value="minimalist-beige">Minimalist Beige</option>
+          <option value="pure-black">Pure Black</option>
+          <option value="ivory-charcoal">Ivory & Charcoal</option>
+          <option value="soft-sage">Soft Sage</option>
+          <option value="warm-blush">Warm Blush</option>
+          <option value="slate-stone">Slate & Stone</option>
+          <option value="ocean-mist">Ocean Mist</option>
+          <option value="cloud-white">Cloud White</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Layout</label>
+        <select id="autoTplLayout">
+          <option value="single">Single (1 photo)</option>
+          <option value="duo">Duo (2 photos)</option>
+          <option value="trio">Trio (3 photos)</option>
+          <option value="grid-4">Grid (4 photos)</option>
+          <option value="mosaic">Mosaic (3 photos)</option>
+          <option value="mosaic-5">Mosaic 5 (5 photos)</option>
+          <option value="grid-6">Grid 6 (6 photos)</option>
+          <option value="mosaic-7">Mosaic 7 (7 photos)</option>
+          <option value="grid-8">Grid 8 (8 photos)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Special Effect</label>
+        <select id="autoTplEffect">
+          <option value="">None</option>
+          <option value="fade">Soft Fade (Feathered edges)</option>
+          <option value="tear">Page Tear (Ripped edge)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Size</label>
+        <select id="autoTplSize">
+          <optgroup label="Landscape">
+            <option value="18x12">18 × 12 in (Large)</option>
+            <option value="14x11">14 × 11 in (Wide)</option>
+            <option value="10x8">10 × 8 in (Small)</option>
+          </optgroup>
+          <optgroup label="Portrait">
+            <option value="12x18">12 × 18 in (Large)</option>
+            <option value="11x14">11 × 14 in (Wide)</option>
+            <option value="8x10">8 × 10 in (Small)</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field">
+        <label>DPI</label>
+        <select id="autoTplDpi"><option>300</option><option>600</option><option>1200</option></select>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end">
+        <button class="btn ghost" id="autoTplCancel">Cancel</button>
+        <button class="btn primary" id="autoTplCreate">Generate</button>
+      </div>
+    </div>
+  </div>
+  </div><!-- /.folio -->
+  </div><!-- /#view-library -->
+
+  <!-- EDITOR VIEW -->
+  <div id="view-editor" class="view-container">
+  <div class="folio">
+    <!-- top chrome (matches Library) -->
+    <div class="app-chrome">
+      <div class="brand">Album<b>.</b>Studio</div>
+      <div class="chrome-steps">
+        <button class="step done" data-step="library"><span class="dot"></span>Library</button>
+        <button class="step on"   data-step="editor"><span class="dot"></span>Editor</button>
+        <button class="step"      data-step="viewer"><span class="dot"></span>Album</button>
+      </div>
+      <div class="chrome-right">
+        <span class="chrome-album"></span>
+        <button class="btn-primary sm" data-step="viewer">Preview album <span class="arr">→</span></button>
+      </div>
+    </div>
+
+    <div class="screen editor" id="editorGrid">
+    <!-- photo tray -->
+    <aside class="tray">
+      <div class="tray-head">
+        <div class="t">Photos</div>
+        <div class="h">Drag onto a slot, or click a slot then a photo</div>
+      </div>
+      <div class="tray-grid" id="tray"></div>
+    </aside>
+
+    <!-- stage -->
+    <section class="stage">
+      <div class="bar">
+        <span class="title" id="spreadLabel">No spread selected</span>
+        <span class="spacer"></span>
+        <button class="btn" id="autofillBtn">Auto-fill album</button>
+        <button class="btn primary" id="exportBtn">Export print (ZIP)</button>
+      </div>
+      <div class="canvas-area">
+        <div class="spread-wrap" id="spreadWrap">
+          <div class="empty" id="stageEmpty">Add a spread below to begin laying out your album.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- spread strip -->
+    <div class="strip" id="strip"></div>
+
+    <!-- per-photo adjustments; shown when a filled slot is selected -->
+    <aside class="adjust-panel" id="adjustPanel"></aside>
+    </div><!-- /.screen.editor -->
+
+  <!-- choose template when adding a spread -->
+  <div class="modal-bg" id="tplModal">
+    <div class="modal">
+      <h3>Choose a template for this spread</h3>
+      <div class="field"><label>Template</label><select id="tplSelect"></select></div>
+      <div class="btn-row" style="justify-content:flex-end">
+        <button class="btn ghost" id="tplCancel">Cancel</button>
+        <button class="btn primary" id="tplAdd">Add spread</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- click-to-place photo picker -->
+  <div class="placer" id="placer">
+    <div style="color:#fff">Pick a photo for this slot · <span style="color:var(--ink-soft)">Esc to cancel</span></div>
+    <div class="pgrid" id="placerGrid"></div>
+  </div>
+  </div><!-- /.folio -->
+  </div>
+
+  <!-- VIEWER VIEW -->
+  <div id="view-viewer" class="view-container">
+  <div class="folio">
+    <!-- top chrome (matches Library) -->
+    <div class="app-chrome">
+      <div class="brand">Album<b>.</b>Studio</div>
+      <div class="chrome-steps">
+        <button class="step done" data-step="library"><span class="dot"></span>Library</button>
+        <button class="step done" data-step="editor"><span class="dot"></span>Editor</button>
+        <button class="step on"   data-step="viewer"><span class="dot"></span>Album</button>
+      </div>
+      <div class="chrome-right">
+        <span class="chrome-album"></span>
+        <select id="albumPicker" class="chrome-select"></select>
+        <button class="ghost-btn" id="fsBtn">Fullscreen</button>
+      </div>
+    </div>
+
+    <div class="viewer-shell">
+      <div class="book-stage">
+        <div id="flip"></div>
+        <div class="center-msg" id="centerMsg">Loading…</div>
+      </div>
+
+      <div class="controls" id="controls" style="display:none">
+        <button class="nav-btn" id="prev">‹</button>
+        <span class="pageno" id="pageno"></span>
+        <button class="nav-btn" id="next">›</button>
+      </div>
+    </div>
+  </div><!-- /.folio -->
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Scripts -->
+  <script src="/static/vendor/page-flip.browser.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/library.js"></script>
+  <script src="/static/js/editor.js"></script>
+  <script src="/static/js/flipbook.js"></script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+/* Warm editorial theme. Everything is scoped under .folio on purpose - the
+   older editor/viewer CSS reuses token names like --ink and --line, so this
+   keeps the two from stepping on each other. */
+
+.folio {
+  --bg: oklch(0.962 0.009 78);
+  --surface: oklch(0.992 0.006 86);
+  --surface-2: oklch(0.945 0.010 76);
+  --ink: oklch(0.275 0.014 58);
+  --ink-soft: oklch(0.46 0.013 58);
+  --ink-faint: oklch(0.62 0.011 60);
+  --line: oklch(0.885 0.011 74);
+  --line-soft: oklch(0.925 0.009 76);
+  --accent: #b9603f;
+  --accent-ink: oklch(0.30 0.05 45);
+  --accent-soft: color-mix(in oklch, var(--accent) 12%, var(--surface));
+  --accent-line: color-mix(in oklch, var(--accent) 32%, var(--line));
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --sans: "Hanken Grotesk", system-ui, sans-serif;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --shadow: 0 1px 2px rgba(60,40,25,0.04), 0 8px 24px -12px rgba(60,40,25,0.18);
+  --radius: 10px;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+/* On the Library screen the Folio chrome replaces the dark global topbar */
+body.folio-active > .topbar { display: none; }
+
+.folio *, .folio *::before, .folio *::after { box-sizing: border-box; }
+.folio .display { font-family: var(--serif); font-weight: 500; letter-spacing: -0.01em; }
+.folio .eyebrow { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-ink); font-weight: 600; }
+.folio .cap { text-transform: capitalize; }
+.folio button { font-family: inherit; cursor: pointer; }
+.folio .arr { font-family: var(--sans); display: inline-block; }
+.folio a { color: inherit; text-decoration: none; }
+
+/* ---- top app chrome ---- */
+.folio .app-chrome {
+  height: 54px; flex: 0 0 auto; display: flex; align-items: center; gap: 18px;
+  padding: 0 22px; background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.folio .brand { font-family: var(--serif); font-weight: 600; font-size: 22px; letter-spacing: 0.02em; }
+.folio .brand b { color: var(--accent); font-weight: 600; }
+.folio .chrome-steps { display: flex; gap: 4px; margin-left: 6px; }
+.folio .step {
+  font-size: 12px; letter-spacing: 0.02em; color: var(--ink-faint); padding: 6px 14px;
+  border-radius: 999px; border: 1px solid transparent; background: none; display: flex; align-items: center; gap: 8px;
+  transition: .15s;
+}
+.folio .step .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: .15s; }
+.folio .step:not(:disabled):hover { color: var(--ink); }
+.folio .step.on { color: var(--ink); background: var(--surface-2); border-color: var(--line); font-weight: 600; }
+.folio .step.on .dot { background: var(--accent); }
+.folio .step.done { color: var(--ink-soft); }
+.folio .step.done .dot { background: var(--accent); }
+.folio .step:disabled { opacity: .55; cursor: not-allowed; }
+.folio .chrome-right { margin-left: auto; display: flex; align-items: center; gap: 12px; color: var(--ink-faint); font-size: 12px; }
+
+/* ---- buttons ---- */
+.folio .btn-primary {
+  background: var(--accent); color: #fff; border: none; border-radius: 8px;
+  padding: 11px 20px; font-size: 13.5px; font-weight: 600; letter-spacing: 0.01em;
+  display: inline-flex; align-items: center; gap: 8px; transition: .18s; box-shadow: var(--shadow);
+}
+.folio .btn-primary.sm { padding: 8px 15px; font-size: 12.5px; }
+.folio .btn-primary:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+.folio .btn-primary:disabled { opacity: .4; cursor: not-allowed; transform: none; filter: none; }
+.folio .btn-primary .arr { transition: transform .18s; }
+.folio .btn-primary:hover:not(:disabled) .arr { transform: translateX(3px); }
+.folio .ghost-btn {
+  background: none; border: 1px solid var(--line); color: var(--ink-soft); border-radius: 8px;
+  padding: 8px 14px; font-size: 12.5px; font-weight: 500; transition: .15s;
+}
+.folio .ghost-btn:hover { border-color: var(--ink-faint); color: var(--ink); }
+
+/* ============ LIBRARY ============ */
+.folio .screen { flex: 1 1 auto; min-height: 0; }
+.folio .library { overflow-y: auto; }
+.folio .lib-hero {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 30px;
+  padding: 46px 48px 26px;
+}
+.folio .lib-hero h1 { font-size: 48px; margin: 8px 0 10px; line-height: 1; }
+.folio .lib-sub { margin: 0; color: var(--ink-soft); font-size: 13.5px; letter-spacing: 0.01em; }
+.folio .lib-hero-stat { flex: 0 0 auto; }
+.folio .stat { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.folio .stat-num { font-family: var(--serif); font-size: 50px; line-height: .9; color: var(--accent); font-weight: 500; }
+.folio .stat-cap { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin-top: 4px; }
+
+.folio .lib-bar {
+  padding: 0 48px; position: sticky; top: 0; z-index: 5;
+  background: linear-gradient(var(--bg) 70%, transparent);
+  padding-bottom: 14px; padding-top: 8px;
+  display: flex; align-items: center; gap: 16px; justify-content: space-between;
+}
+.folio .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.folio .chip {
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink-soft);
+  padding: 7px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 500; transition: .15s;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.folio .chip:hover { border-color: var(--ink-faint); color: var(--ink); }
+.folio .chip.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.folio .chip-n { font-style: normal; font-size: 10.5px; background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 6px; }
+.folio .bar-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+
+.folio .lib-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 6px 48px 120px;
+}
+.folio .photo-card {
+  position: relative; margin: 0; aspect-ratio: 3/4; border-radius: 6px; overflow: hidden;
+  cursor: pointer; transition: .2s; box-shadow: var(--shadow); background: var(--surface-2);
+}
+.folio .photo-card.wide { grid-column: span 2; aspect-ratio: 3/2; }
+.folio .photo-card-img { position: absolute; inset: 0; transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.folio .photo-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.folio .photo-card:hover .photo-card-img { transform: scale(1.04); }
+.folio .photo-card::after {
+  content: ""; position: absolute; inset: 0; border: 2px solid transparent; border-radius: 6px;
+  transition: .2s; pointer-events: none;
+}
+.folio .photo-card.in::after { border-color: var(--accent); }
+.folio .photo-card.in { box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+.folio .fav-btn {
+  position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; border-radius: 50%;
+  border: none; background: rgba(20,14,10,.32); color: #fff; font-size: 15px; line-height: 1;
+  display: grid; place-items: center; backdrop-filter: blur(3px); opacity: 0; transition: .18s;
+}
+.folio .photo-card:hover .fav-btn { opacity: 1; }
+.folio .fav-btn.on { opacity: 1; color: #ff7a6b; }
+.folio .fav-btn:hover { background: rgba(20,14,10,.5); }
+.folio .select-tick {
+  position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(20,14,10,.32); color: #fff; display: grid; place-items: center; font-size: 15px;
+  backdrop-filter: blur(3px); opacity: 0; transition: .18s; font-weight: 600;
+}
+.folio .photo-card:hover .select-tick { opacity: 1; }
+.folio .select-tick.on { opacity: 1; background: var(--accent); }
+.folio .photo-del {
+  position: absolute; bottom: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(20,14,10,.4); color: #fff; border: none; font-size: 15px; line-height: 1;
+  display: grid; place-items: center; backdrop-filter: blur(3px); opacity: 0; transition: .18s;
+}
+.folio .photo-card:hover .photo-del { opacity: 1; }
+.folio .photo-del:hover { background: var(--accent); }
+
+/* empty / loading state for the grid */
+.folio .lib-empty {
+  grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 60px 20px; text-align: center; color: var(--ink-soft);
+}
+.folio .lib-drop {
+  width: min(560px, 100%); border: 1.5px dashed var(--line); border-radius: var(--radius);
+  padding: 44px 28px; text-align: center; color: var(--ink-soft); cursor: pointer;
+  transition: border-color .15s, background .15s; background: var(--surface);
+}
+.folio .lib-drop:hover, .folio .lib-drop.over { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.folio .lib-drop strong { color: var(--ink); display: block; font-size: 16px; font-family: var(--serif); margin-bottom: 4px; }
+.folio .lib-drop small { color: var(--ink-faint); }
+
+/* footer */
+.folio .lib-foot {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 74px; background: var(--surface);
+  border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; z-index: 20; box-shadow: 0 -8px 24px -16px rgba(60,40,25,.25);
+}
+.folio .foot-text { font-size: 14px; }
+.folio .foot-text strong { font-family: var(--serif); font-size: 22px; color: var(--accent); font-weight: 600; margin-right: 2px; }
+.folio .foot-dim { color: var(--ink-faint); }
+
+/* ---- secondary panels (templates / albums) as light modals ---- */
+.folio .modal-bg {
+  position: fixed; inset: 0; background: rgba(60,40,25,.34); backdrop-filter: blur(3px);
+  display: none; align-items: center; justify-content: center; z-index: 90;
+}
+.folio .modal-bg.show { display: flex; }
+.folio .modal {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px;
+  width: 420px; max-width: 92vw; box-shadow: 0 30px 70px -28px rgba(60,40,25,.5);
+  animation: folio-modal-in .18s ease-out; color: var(--ink);
+}
+@keyframes folio-modal-in { from { transform: translateY(-10px); opacity: 0; } }
+.folio .modal h3 { margin: 0 0 16px; font-family: var(--serif); font-size: 22px; font-weight: 600; }
+.folio .field { margin-bottom: 14px; }
+.folio .field label { display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; margin-bottom: 6px; }
+.folio .field input, .folio .field select {
+  width: 100%; background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+  padding: 10px 11px; border-radius: 8px; font-size: 14px; font-family: inherit;
+}
+.folio .field input:focus, .folio .field select:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.folio .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* type picker cards */
+.folio .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+.folio .type-card {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 22px 14px; border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--surface); cursor: pointer; text-align: center; color: var(--ink);
+  transition: border-color .15s, background .15s; font-family: inherit;
+}
+.folio .type-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+.folio .type-card .icon { font-size: 26px; line-height: 1; color: var(--accent); }
+.folio .type-card strong { font-size: 13px; font-weight: 600; }
+.folio .type-card p { margin: 0; font-size: 11px; color: var(--ink-soft); }
+
+/* in-modal list (templates / albums / smart-builder picker) */
+.folio .list { display: flex; flex-direction: column; gap: 10px; max-height: 56vh; overflow-y: auto; }
+.folio .row {
+  display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px;
+}
+.folio .row .meta { flex: 1; min-width: 0; }
+.folio .row .meta .name { font-weight: 600; }
+.folio .row .meta .det { color: var(--ink-soft); font-size: 12px; }
+.folio .tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: var(--accent-soft); color: var(--accent-ink); }
+.folio .tag.warn { background: #f6e3d8; color: #a85a36; }
+.folio .empty { color: var(--ink-faint); text-align: center; padding: 28px; font-size: 13px; }
+
+/* Light overrides for the generic .btn classes the existing modals reuse */
+.folio .btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: .15s; font-family: inherit;
+}
+.folio .btn:hover { border-color: var(--ink-faint); }
+.folio .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+.folio .btn.primary:hover { filter: brightness(1.06); }
+.folio .btn.ghost { background: transparent; color: var(--ink-soft); }
+.folio .btn.ghost:hover { color: var(--ink); }
+.folio .btn.danger { color: #a85a36; }
+.folio .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* chrome extras shared by Editor + Viewer */
+.folio .chrome-album { font-family: var(--serif); font-size: 16px; color: var(--ink); font-weight: 500; }
+.folio .chrome-select {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 11px; font-size: 12.5px; font-family: inherit; max-width: 230px;
+}
+.folio .chrome-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.folio .step.done { cursor: pointer; }
+.folio .step.done:hover { color: var(--ink); }
+
+/* ============ EDITOR ============ */
+/* Re-skins the existing dark editor markup (.editor/.tray/.stage/.strip) to the
+   warm Folio look. All IDs + class hooks are unchanged so editor.js keeps
+   working; these scoped rules just win over editor.css by specificity. */
+.folio .editor {
+  flex: 1 1 auto; min-height: 0; height: auto;
+  display: grid; grid-template-columns: 200px 1fr 0; grid-template-rows: 1fr auto;
+  background: var(--surface-2); transition: grid-template-columns .18s ease;
+}
+.folio .editor.has-panel { grid-template-columns: 200px 1fr 322px; }
+.folio .editor .tray {
+  grid-row: 1 / 3; background: var(--surface); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.folio .editor .tray .tray-head { padding: 14px 16px 11px; border-bottom: 1px solid var(--line-soft); }
+.folio .editor .tray .tray-head .t {
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600;
+}
+.folio .editor .tray .tray-head .h { color: var(--ink-faint); font-size: 11px; margin-top: 4px; line-height: 1.4; }
+.folio .editor .tray .tray-grid { padding: 12px; gap: 9px; }
+.folio .editor .tray .photo {
+  background-color: var(--surface-2); border: 1px solid var(--line); border-radius: 5px;
+  box-shadow: var(--shadow); transition: .15s;
+}
+.folio .editor .tray .photo:hover { border-color: var(--accent-line); transform: translateY(-2px); }
+
+.folio .editor .stage {
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in oklch, var(--bg) 80%, #fff), var(--surface-2));
+}
+.folio .editor .stage .bar {
+  background: var(--surface); border-bottom: 1px solid var(--line); padding: 11px 18px;
+}
+.folio .editor .stage .bar .title { font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--ink); }
+.folio .editor .stage .canvas-area { padding: 28px; }
+.folio .editor .spread-wrap { box-shadow: 0 30px 70px -28px rgba(60,40,25,.42); }
+
+/* photo slots: warm accent affordances instead of brass-on-dark */
+/* Tints must stay TRANSLUCENT so they never paint over the photo underneath. */
+.folio .editor .slot:hover { border-color: var(--accent); background: color-mix(in oklch, var(--accent) 9%, transparent); }
+.folio .editor .slot.sel  { border-color: var(--accent); background: transparent; }
+.folio .editor .slot.over { border-color: var(--accent); background: color-mix(in oklch, var(--accent) 16%, transparent); }
+
+.folio .editor .strip {
+  grid-column: 2; background: var(--surface); border-top: 1px solid var(--line);
+  min-height: 118px; padding: 12px 16px; gap: 10px;
+}
+/* spread cards are rendered by editor.js as .thumb / .thumb.add */
+.folio .editor .strip .thumb {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px;
+  color: var(--ink-soft); box-shadow: var(--shadow);
+}
+.folio .editor .strip .thumb:hover { border-color: var(--accent-line); }
+.folio .editor .strip .thumb.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.folio .editor .strip .thumb .x {
+  background: rgba(60,40,25,.5); color: #fff; border: none; border-radius: 4px;
+}
+.folio .editor .strip .thumb.add {
+  background: transparent; border: 1.5px dashed var(--line) !important; color: var(--ink-faint);
+  box-shadow: none;
+}
+.folio .editor .strip .thumb.add:hover { border-color: var(--accent) !important; color: var(--accent); }
+.folio .editor .empty { color: var(--ink-faint); }
+
+/* ---- adjustments panel ---- */
+.folio .editor .adjust-panel {
+  grid-column: 3; grid-row: 1 / 3; display: none; flex-direction: column;
+  background: var(--surface); border-left: 1px solid var(--line);
+  overflow-y: auto; min-height: 0;
+}
+.folio .editor.has-panel .adjust-panel { display: flex; }
+.folio .ap-head {
+  position: sticky; top: 0; z-index: 2; background: var(--surface);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px 12px; border-bottom: 1px solid var(--line-soft);
+  font-family: var(--serif); font-size: 16px; font-weight: 600;
+}
+.folio .ap-x { border: none; background: none; font-size: 22px; line-height: 1; color: var(--ink-faint); }
+.folio .ap-x:hover { color: var(--ink); }
+.folio .ap-presets { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px 4px; }
+.folio .ap-preset {
+  font-size: 11px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink-soft); text-transform: capitalize; transition: .13s;
+}
+.folio .ap-preset:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+.folio .ap-geo { display: flex; gap: 6px; padding: 10px 14px; }
+.folio .ap-geo-btn {
+  flex: 1; padding: 8px 0; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 8px; color: var(--ink-soft); font-size: 14px; transition: .13s;
+}
+.folio .ap-geo-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+.folio .ap-geo-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.folio .ap-group { padding: 0 14px; }
+.folio .ap-group-t {
+  font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-faint); font-weight: 600; margin: 0 0 10px; border-top: 1px solid var(--line-soft); padding-top: 12px;
+}
+.folio .ap-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; margin-bottom: 9px; }
+.folio .ap-row label { font-size: 12.5px; color: var(--ink-soft); }
+.folio .ap-val { font-size: 11px; color: var(--ink-faint); font-variant-numeric: tabular-nums; min-width: 28px; text-align: right; }
+.folio .ap-row input[type=range] {
+  grid-column: 1 / 3; width: 100%; -webkit-appearance: none; appearance: none; height: 3px;
+  border-radius: 3px; background: var(--line); margin: 4px 0 0;
+}
+.folio .ap-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--surface); border: 1.5px solid var(--accent); box-shadow: var(--shadow); cursor: pointer;
+}
+.folio .ap-row input[type=range].ap-hue {
+  background: linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); height: 5px;
+}
+.folio .ap-foot {
+  display: flex; gap: 8px; padding: 14px; margin-top: auto; position: sticky; bottom: 0;
+  background: var(--surface); border-top: 1px solid var(--line-soft);
+}
+.folio .ap-reset, .folio .ap-replace {
+  flex: 1; padding: 9px; border-radius: 8px; font-size: 12px; font-weight: 600; transition: .13s; border: 1px solid var(--line);
+}
+.folio .ap-reset { background: var(--surface); color: var(--ink-soft); }
+.folio .ap-reset:hover { border-color: var(--ink-faint); color: var(--ink); }
+.folio .ap-replace { background: var(--accent); color: #fff; border-color: var(--accent); }
+.folio .ap-replace:hover { filter: brightness(1.06); }
+/* selected slot affordance */
+.folio .editor .slot.sel { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent-soft); }
+
+/* ============ DIGITAL ALBUM / VIEWER ============ */
+/* Warm dark presentation stage (per the Folio Album design). */
+.folio .viewer-shell {
+  flex: 1 1 auto; min-height: 0; height: auto;
+  display: flex; flex-direction: column;
+  background: radial-gradient(140% 100% at 50% -10%, oklch(0.30 0.018 55), oklch(0.205 0.014 52));
+  color: #efe7df;
+}
+.folio .book-stage { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+.folio .center-msg { color: rgba(255,255,255,.6); text-align: center; }
+.folio .controls { display: flex; align-items: center; gap: 18px; padding: 18px; justify-content: center; }
+.folio .controls .pageno {
+  color: rgba(255,255,255,.7); font-size: 12px; min-width: 150px; text-align: center;
+  letter-spacing: .04em; font-variant-numeric: tabular-nums;
+}
+.folio .nav-btn {
+  width: 50px; height: 50px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.05); color: #fff; font-size: 24px; line-height: 1; transition: .15s;
+}
+.folio .nav-btn:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.4); }
+
+@media (max-width: 1080px) {
+  .folio .lib-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 720px) {
+  .folio .lib-grid { grid-template-columns: repeat(2, 1fr); }
+  .folio .lib-hero { padding: 28px 22px 18px; }
+  .folio .lib-bar, .folio .lib-grid, .folio .lib-foot { padding-left: 22px; padding-right: 22px; }
+  .folio .lib-hero h1 { font-size: 34px; }
+}

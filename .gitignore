@@ -1,0 +1,14 @@
+# python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# runtime data (database, uploaded photos, generated renders/exports/templates)
+data/
+
+# editor / os cruft
+.claude/
+.DS_Store
+*.swp
